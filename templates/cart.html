@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Your Cart — Green Mart{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+
+    <div class="pd-breadcrumb"><a href="{{ url_for('home') }}">Home</a> / <span>Cart</span></div>
+
+    <div class="section-head">
+      <div>
+        <span class="section-eyebrow">{{ cart_items | default([]) | length }} item(s)</span>
+        <h2>Your Cart</h2>
+      </div>
+    </div>
+
+    {% if (cart_items | default([])) | length > 0 %}
+    <div class="cart-layout">
+      <table class="cart-table">
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Price</th>
+            <th>Quantity</th>
+            <th>Total</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in cart_items %}
+          <tr data-product-id="{{ item.product_id }}">
+            <td>
+              <div class="cart-item-info">
+                <img src="{{ item.image_url | default(url_for('static', filename='images/logo.jpg')) }}" alt="{{ item.name }}">
+                <div>
+                  <h4>{{ item.name }}</h4>
+                  <small>{{ item.category | default('') }}</small>
+                </div>
+              </div>
+            </td>
+            <td>Rs. {{ item.price }}</td>
+            <td>
+              <div class="cart-qty">
+                <button type="button" onclick="updateCartQty('{{ item.product_id }}', -1)">−</button>
+                <input type="number" min="1" value="{{ item.quantity }}" data-product-id="{{ item.product_id }}" class="cart-qty-input">
+                <button type="button" onclick="updateCartQty('{{ item.product_id }}', 1)">+</button>
+              </div>
+            </td>
+            <td class="line-total">Rs. {{ item.price * item.quantity }}</td>
+            <td><a href="#" class="remove-link" onclick="removeCartItem('{{ item.product_id }}'); return false;">Remove</a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+      <div class="cart-summary">
+        <h3>Order Summary</h3>
+        <div class="summary-row"><span>Subtotal</span><span>Rs. {{ cart_subtotal | default(0) }}</span></div>
+        <div class="summary-row"><span>Delivery</span><span>{% if (cart_subtotal | default(0)) >= 1500 %}Free{% else %}Rs. 100{% endif %}</span></div>
+        <div class="promo-row">
+          <input type="text" placeholder="Promo code">
+          <button class="btn btn-outline" style="padding:9px 16px;">Apply</button>
+        </div>
+        <div class="summary-row total"><span>Total</span><span>Rs. {{ cart_total | default(cart_subtotal | default(0)) }}</span></div>
+        <a href="{{ url_for('checkout') }}" class="btn btn-primary btn-block" style="margin-top:20px;">Proceed to Checkout</a>
+        <a href="{{ url_for('products') }}" class="btn btn-ghost-light btn-block" style="margin-top:10px;">Continue Shopping</a>
+      </div>
+    </div>
+
+    {% else %}
+    <div class="empty-state">
+      <div class="icon">🛒</div>
+      <h3>Your cart is empty</h3>
+      <p>Looks like you haven't added anything yet. Let's fix that.</p>
+      <a href="{{ url_for('products') }}" class="btn btn-primary">Browse Products</a>
+    </div>
+    {% endif %}
+
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// These call into script.js helpers, which POST to your Flask cart routes
+// (e.g. /cart/update, /cart/remove) — wire the endpoints up in app.py.
+function updateCartQty(productId, delta){
+  updateCart(productId, delta);
+}
+function removeCartItem(productId){
+  removeFromCart(productId);
+}
+</script>
+{% endblock %}

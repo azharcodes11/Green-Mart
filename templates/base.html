@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Green Mart — Fresh. Pure. Everyday.{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<link rel="icon" href="{{ url_for('static', filename='images/logo.jpg') }}">
+</head>
+<body>
+
+<div class="announce-bar">Free delivery on orders above <span>Rs. 1500</span> &nbsp;•&nbsp; Fresh stock added every morning</div>
+
+<header class="site-header">
+  <div class="nav-wrap">
+    <a href="{{ url_for('home') }}" class="brand">
+      <img src="{{ url_for('static', filename='images/logo.jpg') }}" alt="Green Mart logo">
+    </a>
+
+    <nav class="main-nav">
+      <a href="{{ url_for('home') }}" class="{% if request.endpoint=='home' %}active{% endif %}">Home</a>
+      <a href="{{ url_for('products') }}" class="{% if request.endpoint=='products' %}active{% endif %}">Shop</a>
+      <a href="{{ url_for('products') }}?category=fruits-vegetables">Fruits &amp; Veg</a>
+      <a href="{{ url_for('products') }}?category=dairy-bakery">Dairy &amp; Bakery</a>
+      <a href="#footer-contact">Contact</a>
+    </nav>
+
+    <form class="search-form" action="{{ url_for('products') }}" method="get">
+      <input type="text" name="q" placeholder="Search for atta, milk, apples..." value="{{ request.args.get('q','') }}">
+      <button type="submit">Search</button>
+    </form>
+
+    <div class="nav-icons">
+      <a href="{{ url_for('admin_dashboard') if False else '#' }}" title="Account">👤</a>
+      <a href="{{ url_for('cart') }}" title="Cart">
+        🛒
+        <span class="cart-count">{{ cart_count | default(0) }}</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<main>
+{% block content %}{% endblock %}
+</main>
+
+<footer class="site-footer" id="footer-contact">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-col footer-brand">
+        <img src="{{ url_for('static', filename='images/logo.jpg') }}" alt="Green Mart">
+        <p>Fresh produce, pantry staples and everyday essentials — sourced daily, delivered honestly.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Shop</h4>
+        <ul>
+          <li><a href="{{ url_for('products') }}">All products</a></li>
+          <li><a href="{{ url_for('products') }}?category=fruits-vegetables">Fruits &amp; Vegetables</a></li>
+          <li><a href="{{ url_for('products') }}?category=dairy-bakery">Dairy &amp; Bakery</a></li>
+          <li><a href="{{ url_for('products') }}?category=pantry">Pantry Staples</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Support</h4>
+        <ul>
+          <li><a href="#">Track my order</a></li>
+          <li><a href="#">Delivery info</a></li>
+          <li><a href="#">Returns</a></li>
+          <li><a href="#">FAQs</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Store</h4>
+        <ul>
+          <li>123 Market Road, Hyderabad</li>
+          <li>Open daily · 7 AM – 10 PM</li>
+          <li>+92 300 0000000</li>
+          <li>hello@greenmart.local</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Green Mart. All rights reserved.</span>
+      <span>Fresh · Pure · Everyday</span>
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast"><span class="icon">✓</span><span id="toast-msg">Added to cart</span></div>
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Order Confirmed — Green Mart{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container success-wrap">
+    <div class="success-icon">✓</div>
+    <h1>Order Confirmed!</h1>
+    <p>Thanks{% if customer_name %}, {{ customer_name }}{% endif %} — your order has been placed. A confirmation will be sent to your phone, and the store will start preparing it shortly.</p>
+
+    <div class="order-summary-card">
+      <div class="row"><span>Order Number</span><b>{{ order_id | default('#GM-000000') }}</b></div>
+      <div class="row"><span>Order Date</span><b>{{ order_date | default('—') }}</b></div>
+      <div class="row"><span>Payment Method</span><b>{{ payment_method | default('Cash on Delivery') }}</b></div>
+      <div class="row"><span>Delivery Address</span><b>{{ delivery_address | default('—') }}</b></div>
+      <div class="row"><span>Total Paid</span><b>Rs. {{ order_total | default(0) }}</b></div>
+      <div class="row"><span>Estimated Delivery</span><b>{{ eta | default('Within 24 hours') }}</b></div>
+    </div>
+
+    <div class="hero-actions" style="justify-content:center;">
+      <a href="{{ url_for('products') }}" class="btn btn-primary">Continue Shopping</a>
+      <a href="{{ url_for('home') }}" class="btn btn-outline">Back to Home</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

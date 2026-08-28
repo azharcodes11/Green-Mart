@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Shop All Products — Green Mart{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+
+    <div class="pd-breadcrumb"><a href="{{ url_for('home') }}">Home</a> / <span>Shop</span></div>
+
+    <div class="section-head">
+      <div>
+        <span class="section-eyebrow">Full catalog</span>
+        <h2>{% if request.args.get('q') %}Results for "{{ request.args.get('q') }}"{% else %}All Products{% endif %}</h2>
+      </div>
+    </div>
+
+    <div class="shop-layout">
+
+      <aside class="filter-panel">
+        <h4>Filter products</h4>
+
+        <form method="get" action="{{ url_for('products') }}">
+          <input type="hidden" name="q" value="{{ request.args.get('q','') }}">
+
+          <div class="filter-group">
+            <strong style="font-size:0.85rem; color:var(--forest);">Category</strong><br><br>
+            {% set default_categories = ['Fruits & Vegetables','Dairy & Bakery','Pantry Staples','Meat & Fish','Beverages','Snacks'] %}
+            {% for cat in (categories | default(default_categories)) %}
+            <label><input type="radio" name="category" value="{{ cat }}" {% if request.args.get('category')==cat %}checked{% endif %}> {{ cat }}</label>
+            {% endfor %}
+          </div>
+
+          <div class="filter-group price-range">
+            <strong style="font-size:0.85rem; color:var(--forest);">Max price: Rs. <span id="price-val">{{ request.args.get('max_price', 2000) }}</span></strong>
+            <input type="range" name="max_price" min="0" max="5000" step="50" value="{{ request.args.get('max_price', 2000) }}" oninput="document.getElementById('price-val').innerText=this.value">
+          </div>
+
+          <div class="filter-group">
+            <strong style="font-size:0.85rem; color:var(--forest);">Availability</strong><br><br>
+            <label><input type="checkbox" name="in_stock" value="1" {% if request.args.get('in_stock') %}checked{% endif %}> In stock only</label>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block">Apply Filters</button>
+        </form>
+      </aside>
+
+      <div>
+        <div class="results-bar">
+          <span style="color:#8a8071; font-size:0.88rem;">{{ (products | default([])) | length }} products found</span>
+          <select onchange="window.location.href=this.value">
+            <option>Sort by: Relevance</option>
+            <option>Price: Low to High</option>
+            <option>Price: High to Low</option>
+            <option>Newest First</option>
+          </select>
+        </div>
+
+        <div class="product-grid">
+          {% for product in (products | default([])) %}
+          <div class="product-card">
+            {% if product.stock == 0 %}<span class="badge out-stock">Out of stock</span>
+            {% elif product.stock <= product.low_stock_threshold | default(5) %}<span class="badge low-stock">Low stock</span>
+            {% endif %}
+            <a href="{{ url_for('product_detail', product_id=product.id) }}" class="product-thumb">
+              <img src="{{ product.image_url | default(url_for('static', filename='images/logo.jpg')) }}" alt="{{ product.name }}">
+            </a>
+            <div class="product-info">
+              <span class="product-cat">{{ product.category }}</span>
+              <h3><a href="{{ url_for('product_detail', product_id=product.id) }}">{{ product.name }}</a></h3>
+              <div class="product-price-row">
+                <span class="product-price">Rs. {{ product.price }}<small> / {{ product.unit | default('unit') }}</small></span>
+                <button class="add-cart-btn" data-product-id="{{ product.id }}" title="Add to cart">+</button>
+              </div>
+            </div>
+          </div>
+          {% else %}
+          <div class="empty-state" style="grid-column:1/-1;">
+            <div class="icon">🔍</div>
+            <h3>No products to show yet</h3>
+            <p>Connect app.py to pass a <code>products</code> list into this template based on the database.</p>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

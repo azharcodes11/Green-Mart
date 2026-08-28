@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block title %}Green Mart — Fresh. Pure. Everyday.{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+  <div class="container hero-grid">
+    <div>
+      <span class="hero-eyebrow">Your neighbourhood grocery, online</span>
+      <h1>Fresh groceries,<br><em>delivered</em> the honest way.</h1>
+      <p>Handpicked fruits, vegetables, dairy and pantry staples — priced fairly and stocked daily. Order in minutes, no notebook required.</p>
+      <div class="hero-actions">
+        <a href="{{ url_for('products') }}" class="btn btn-primary">Start Shopping</a>
+        <a href="#categories" class="btn btn-ghost-light">Browse Categories</a>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat"><b>{{ total_products | default('500+') }}</b><span>Products in stock</span></div>
+        <div class="hero-stat"><b>24hr</b><span>Freshness guarantee</span></div>
+        <div class="hero-stat"><b>4.8★</b><span>Customer rating</span></div>
+      </div>
+    </div>
+    <div class="hero-art">
+      <img src="{{ url_for('static', filename='images/logo.jpg') }}" alt="Green Mart">
+    </div>
+  </div>
+</section>
+
+<div class="vein-divider"></div>
+
+<section class="section" id="categories">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="section-eyebrow">Shop by category</span>
+        <h2>What are you looking for?</h2>
+      </div>
+      <a href="{{ url_for('products') }}" class="btn btn-outline">View all products</a>
+    </div>
+
+    <div class="category-row">
+      {% set default_categories = [
+        {'name':'Fruits & Vegetables','icon':'🥦','slug':'fruits-vegetables','count':'120 items'},
+        {'name':'Dairy & Bakery','icon':'🥛','slug':'dairy-bakery','count':'64 items'},
+        {'name':'Pantry Staples','icon':'🌾','slug':'pantry','count':'95 items'},
+        {'name':'Meat & Fish','icon':'🍗','slug':'meat-fish','count':'40 items'},
+        {'name':'Beverages','icon':'🧃','slug':'beverages','count':'58 items'},
+        {'name':'Snacks','icon':'🍪','slug':'snacks','count':'70 items'}
+      ] %}
+      {% for cat in (categories | default(default_categories)) %}
+      <a href="{{ url_for('products') }}?category={{ cat.slug }}" class="category-card">
+        <div class="cat-icon">{{ cat.icon }}</div>
+        <span>{{ cat.name }}</span>
+        <small>{{ cat.count }}</small>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section" style="background:var(--cream-dim);">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="section-eyebrow">Handpicked today</span>
+        <h2>Featured products</h2>
+        <p>A rotating pick of the freshest and best-value items in store right now.</p>
+      </div>
+      <a href="{{ url_for('products') }}" class="btn btn-outline">See full catalog</a>
+    </div>
+
+    <div class="product-grid">
+      {% for product in (featured_products | default([])) %}
+      <div class="product-card">
+        {% if product.stock == 0 %}<span class="badge out-stock">Out of stock</span>
+        {% elif product.stock <= product.low_stock_threshold | default(5) %}<span class="badge low-stock">Low stock</span>
+        {% endif %}
+        <a href="{{ url_for('product_detail', product_id=product.id) }}" class="product-thumb">
+          <img src="{{ product.image_url | default(url_for('static', filename='images/logo.jpg')) }}" alt="{{ product.name }}">
+        </a>
+        <div class="product-info">
+          <span class="product-cat">{{ product.category }}</span>
+          <h3><a href="{{ url_for('product_detail', product_id=product.id) }}">{{ product.name }}</a></h3>
+          <div class="product-price-row">
+            <span class="product-price">Rs. {{ product.price }}<small> / {{ product.unit | default('unit') }}</small></span>
+            <button class="add-cart-btn" data-product-id="{{ product.id }}" title="Add to cart">+</button>
+          </div>
+        </div>
+      </div>
+      {% else %}
+      {# Placeholder cards shown until app.py passes real 'featured_products' #}
+      {% for i in range(4) %}
+      <div class="product-card">
+        <div class="product-thumb"><img src="{{ url_for('static', filename='images/logo.jpg') }}" alt="Sample product"></div>
+        <div class="product-info">
+          <span class="product-cat">Category</span>
+          <h3>Sample Product {{ i + 1 }}</h3>
+          <div class="product-price-row">
+            <span class="product-price">Rs. 0<small> / unit</small></span>
+            <button class="add-cart-btn" disabled title="Connect app.py to enable">+</button>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container" style="text-align:center;">
+    <span class="section-eyebrow" style="display:block;">Why Green Mart</span>
+    <h2 style="font-family:var(--font-display); color:var(--forest); font-size:1.8rem; margin-bottom:36px;">Straightforward grocery shopping</h2>
+    <div class="category-row" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));">
+      <div class="category-card" style="cursor:default;">
+        <div class="cat-icon">🌿</div>
+        <span>Sourced fresh</span>
+        <small>Stock restocked every morning from local suppliers</small>
+      </div>
+      <div class="category-card" style="cursor:default;">
+        <div class="cat-icon">🏷️</div>
+        <span>Fair pricing</span>
+        <small>Prices updated live — no manual guesswork</small>
+      </div>
+      <div class="category-card" style="cursor:default;">
+        <div class="cat-icon">🚚</div>
+        <span>Fast delivery</span>
+        <small>Order tracked from cart to doorstep</small>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

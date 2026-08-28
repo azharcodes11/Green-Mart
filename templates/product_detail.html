@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name | default('Product') }} — Green Mart{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+
+    <div class="pd-breadcrumb">
+      <a href="{{ url_for('home') }}">Home</a> /
+      <a href="{{ url_for('products') }}">Shop</a> /
+      <span>{{ product.name | default('Product') }}</span>
+    </div>
+
+    <div class="pd-layout">
+      <div class="pd-gallery">
+        <img src="{{ product.image_url | default(url_for('static', filename='images/logo.jpg')) }}" alt="{{ product.name | default('Product') }}">
+      </div>
+
+      <div class="pd-info">
+        <span class="product-cat">{{ product.category | default('Category') }}</span>
+        <h1>{{ product.name | default('Product Name') }}</h1>
+
+        {% set stock = product.stock | default(0) %}
+        {% if stock == 0 %}
+          <div class="pd-stock out">● Out of stock</div>
+        {% elif stock <= (product.low_stock_threshold | default(5)) %}
+          <div class="pd-stock low">● Only {{ stock }} left — order soon</div>
+        {% else %}
+          <div class="pd-stock in">● In stock ({{ stock }} available)</div>
+        {% endif %}
+
+        <div class="pd-price">Rs. {{ product.price | default('0') }} <span class="unit">/ {{ product.unit | default('unit') }}</span></div>
+
+        <p class="pd-desc">{{ product.description | default('A short, honest description of this product goes here — where it is sourced from, how it is stored, and why it belongs in the cart.') }}</p>
+
+        <div class="qty-selector" id="qty-selector">
+          <button type="button" onclick="stepQty(-1)">−</button>
+          <input type="number" id="qty-input" value="1" min="1" max="{{ stock }}">
+          <button type="button" onclick="stepQty(1)">+</button>
+        </div>
+
+        <div class="pd-actions">
+          <button class="btn btn-primary" id="add-to-cart-btn" data-product-id="{{ product.id | default('') }}" {% if stock == 0 %}disabled{% endif %}>Add to Cart</button>
+          <a href="{{ url_for('cart') }}" class="btn btn-outline">Go to Cart</a>
+        </div>
+
+        <div class="pd-meta">
+          <div><b>SKU:</b> {{ product.sku | default('GM-' ~ (product.id | default('000'))) }}</div>
+          <div><b>Category:</b> {{ product.category | default('—') }}</div>
+          <div><b>Sold by:</b> {{ product.unit | default('unit') }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="vein-divider" style="margin-top:60px;"></div>
+
+    <div class="section-head" style="margin-top:40px;">
+      <div>
+        <span class="section-eyebrow">You might also like</span>
+        <h2>Related products</h2>
+      </div>
+    </div>
+    <div class="product-grid">
+      {% for related in (related_products | default([])) %}
+      <div class="product-card">
+        <a href="{{ url_for('product_detail', product_id=related.id) }}" class="product-thumb">
+          <img src="{{ related.image_url | default(url_for('static', filename='images/logo.jpg')) }}" alt="{{ related.name }}">
+        </a>
+        <div class="product-info">
+          <span class="product-cat">{{ related.category }}</span>
+          <h3><a href="{{ url_for('product_detail', product_id=related.id) }}">{{ related.name }}</a></h3>
+          <div class="product-price-row">
+            <span class="product-price">Rs. {{ related.price }}<small> / {{ related.unit | default('unit') }}</small></span>
+            <button class="add-cart-btn" data-product-id="{{ related.id }}">+</button>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function stepQty(delta){
+  const input = document.getElementById('qty-input');
+  let val = parseInt(input.value || '1', 10) + delta;
+  const max = parseInt(input.max || '99', 10);
+  if(val < 1) val = 1;
+  if(max && val > max) val = max;
+  input.value = val;
+}
+</script>
+{% endblock %}
